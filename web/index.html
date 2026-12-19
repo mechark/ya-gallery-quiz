@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore yourself · прототип для Я Галереї</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Як на головній галереї: білий хедер, банер на всю ширину, жирний гротеск великими літерами.
+     Квіз відкривається на місці банера, один крок на екран. */
+  --paper:#ffffff; --ink:#222222; --mute:#7b7b7b; --line:#e3e3e3; --wall:#f4f4f2; --focus:#b8862b;
+  --font:"Golos Text","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.proto{background:var(--ink);color:#fff;text-align:center;font-size:12px;letter-spacing:.08em;padding:6px 16px}
+.hdr{height:60px;display:grid;grid-template-columns:60px 1fr 60px;align-items:center;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:5}
+.hdr .ico{display:grid;place-items:center;height:60px;background:none;border:0;cursor:default}
+.burger{width:26px;height:14px;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);position:relative}
+.burger::after{content:"";position:absolute;left:0;right:0;top:5px;border-top:1.5px solid var(--ink)}
+.mark{justify-self:center;font-weight:700;font-size:17px;letter-spacing:.34em;text-transform:uppercase;text-decoration:none;padding-left:.34em}
+</style>
+<div class="proto">Прототип для Я Галереї · не офіційний сайт</div>
+<header class="hdr">
+  <span class="ico" aria-hidden="true"><span class="burger"></span></span>
+  <a class="mark" href="#home" id="logo">Я Галерея</a>
+  <span class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l6 6"/></svg></span>
+</header>
+
+<style>
+.hero{position:relative;min-height:min(78vh,760px);display:flex;align-items:center;background:#3a3a3a url(img/banner.jpg) center/cover no-repeat;color:#fff}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.12) 70%)}
+.hero-in{position:relative;width:100%;max-width:1200px;margin:0 auto;padding:56px 24px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.hero h1{font-size:clamp(44px,9vw,72px);font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:1;margin:0}
+.hero p{margin:0;font-weight:600;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(16px,2.6vw,22px)}
+.hero .who{font-size:clamp(18px,3vw,24px)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.obtn{display:inline-block;padding:16px 34px;border:1.5px solid #fff;border-radius:4px;background:transparent;color:#fff;font-weight:600;font-size:16px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.obtn.fill{background:#fff;color:var(--ink)}
+.slider{display:flex;align-items:center;justify-content:center;gap:40px;padding:26px 24px;color:var(--ink)}
+.slider i{display:block;height:2px;flex:0 1 700px;background:linear-gradient(90deg,var(--ink) 0 22%,var(--line) 22%)}
+.slider span{font-size:26px;line-height:1}
+</style>
+<section class="hero" id="hero">
+  <div class="hero-in">
+    <h1>Спадок</h1>
+    <p class="who">Володимир Семків</p>
+    <p>14 жовтня 2026 р. – 24 січня 2027 р.<br>Я Галерея Львів</p>
+    <div class="cta-row">
+      <a class="obtn" href="https://www.yagallery.com/uk/exhibitions/46afcbc5-80f7-47f9-8ed0-fab16fe2993a" target="_blank" rel="noopener">Детальніше</a>
+      <button class="obtn fill" id="explore" type="button">Explore yourself</button>
+    </div>
+  </div>
+</section>
+<div class="slider" id="slider" aria-hidden="true"><span>‹</span><i></i><span>›</span></div>
+
+<style>
+.quiz{max-width:560px;margin:0 auto;padding:0 20px 48px;min-height:70vh;display:none;flex-direction:column}
+.quiz.on{display:flex}
+.qtop{display:flex;justify-content:space-between;align-items:center;padding:18px 0 12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-variant-numeric:tabular-nums}
+.qtop button{background:none;border:0;padding:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);cursor:pointer}
+.bar{height:2px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .35s ease}
+.step{display:flex;flex-direction:column;gap:22px;padding-top:34px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0}
+.step h2{font-size:clamp(28px,7.4vw,40px);font-weight:700;text-transform:uppercase;line-height:1.05;margin:0;text-wrap:balance}
+.opts{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:20px 2px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font-size:19px;font-weight:500;cursor:pointer}
+.opt small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+.opt::after{content:"→";color:var(--mute);transition:transform .2s ease}
+.opt:hover::after,.opt:focus-visible::after{transform:translateX(4px);color:var(--ink)}
+.pic{margin:0;background:var(--wall)}
+.pic img{display:block;width:100%;max-height:60vh;object-fit:contain}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--ink);padding-top:14px}
+.meta b{font-size:20px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.meta span{color:var(--mute);font-size:15px}
+.why{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.why li{padding-left:18px;position:relative}
+.why li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:2px;background:var(--ink)}
+.bio{border-top:1px solid var(--line);padding-top:16px;margin:0;font-size:15px;color:#444}
+.bio b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:500;margin-bottom:6px}
+.btn{display:block;width:100%;padding:18px 20px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:4px;font-weight:600;font-size:14px;letter-spacing:.12em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.acts{display:flex;flex-direction:column;gap:10px}
+.note{font-size:13px;color:var(--mute);margin:0}
+</style>
+<main class="quiz" id="quiz">
+  <div class="qtop"><button type="button" id="back">← Назад</button><span id="count"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="step" id="step"></div>
+</main>
+
+<script>
+/* ================== КАТАЛОГ І ПИТАННЯ ==================
+   Товари, ціни й посилання взяті з крамниці yagallery.com (грудень 2026). tier: 1 до 2 000, 2 до 5 000, 3 до 10 000, 4 ціна за запитом. */
+const SHOP = "https://www.yagallery.com/uk/shop/";
+const BIO = {
+  motyka: ["Ярослав Мотика", "Народився 1943 року на Тернопільщині, живе і працює у Львові. Закінчив Львівський інститут декоративно-прикладного мистецтва за фахом монументальна скульптура. Автор пам'ятників, камерної пластики, віршів і графіки."],
+  semkiv: ["Володимир Семків", "Скульптор, народився 1983 року на Львівщині. Його персональна виставка «Спадок» триває в Я Галереї Львів до 24 січня 2027 року."],
+  loboda: ["Володимир Лобода", "Живописець, графік, скульптор, поет і есеїст (1943–2023). Народився в Дніпрі. Один із найяскравіших представників українського андеґраунду."],
+  blank: ["Олена Бланк", "Авторка кераміки, яку представляє Я Галерея. Працює з білою глиною та емалями."],
+  korol: ["Олександр Король", "Народився 1974 року в Дніпрі, там живе і працює. Закінчив Дніпропетровське художнє училище та Українську академію друкарства у Львові. Його твори населені різноманітними істотами, від упізнаваних до фантазійних."],
+  yanovych: ["Ігор Янович", "Народився 1944 року в Києві, з 1947 року зростав у Львові. Малювати почав ще в дитинстві, у гуртку образотворчого мистецтва."],
+  kostyrko: ["Володимир Костирко", "Художник, графік, оформлювач інтер'єрів, дослідник історії та збирач старожитностей. Народився 1967 року у Львові."]
+};
+const ITEMS = [
+  { id: "eneida", name: "Листівка «Енеїда»", kind: "Мерч", price: 40, tier: 1, by: null, url: "901bb057-4436-4dc3-8623-254d828f2d55",
+    feel: ["joy", "inspire"], space: ["work", "carry"], style: ["vintage", "playful"], who: ["friend", "colleague"] },
+  { id: "bear", name: "«Ведмедик», брелок", kind: "Скульптура · бронза, 2 см, 2026", price: 2000, tier: 1, by: "semkiv", url: "14615f2d-316d-4c87-9557-10e179f954e0",
+    feel: ["joy", "calm"], space: ["carry"], style: ["minimal", "playful"], who: ["love", "friend"] },
+  { id: "angelyk", name: "«Ангелик»", kind: "Скульптура · 9,5×7×9 см", price: 2000, tier: 1, by: "motyka", url: "439a39ce-fbf8-44ee-8145-7c6713c72525",
+    feel: ["joy", "calm"], space: ["private", "work"], style: ["sacred", "playful"], who: ["family", "love"] },
+  { id: "book", name: "«НЕЗАЛЕЖНІndependent: нове мистецтво нової країни. 1991–2011»", kind: "Книга", price: 2000, tier: 1, by: null, url: "1e4f7570-c2f7-48de-9684-4ab42641f060",
+    feel: ["inspire", "deep"], space: ["work", "living"], style: ["minimal", "vintage"], who: ["colleague", "friend"] },
+  { id: "angel4", name: "«Ангел»", kind: "Скульптура · шлікер, емалі, 2025", price: 4000, tier: 2, by: "motyka", url: "5c055f0a-f7a2-448e-b3fb-46c41477b2a9",
+    feel: ["joy", "calm"], space: ["private", "living"], style: ["sacred", "playful"], who: ["family", "love"] },
+  { id: "yurii", name: "«Юрій Змієборець»", kind: "Скульптура · шлікер, емалі, 2026", price: 4500, tier: 2, by: "motyka", url: "935f8b02-5e31-43dc-93d0-c559a74c8264",
+    feel: ["inspire", "deep"], space: ["work", "living"], style: ["sacred", "vintage"], who: ["colleague", "family", "friend"] },
+  { id: "lksf", name: "Гутна ваза ЛКСФ", kind: "Скло · висота 26 см", price: 4500, tier: 2, by: null, url: "3827f6e8-b2ae-4eaa-9d62-c69326483094",
+    feel: ["calm", "joy"], space: ["living", "work"], style: ["minimal", "vintage"], who: ["friend", "colleague", "love"] },
+  { id: "vase70", name: "Ваза, 1970-ті", kind: "Гутне скло", price: 5000, tier: 2, by: null, url: "50898246-8bd8-4cdb-a5da-4867f80b3327",
+    feel: ["joy", "inspire"], space: ["living"], style: ["playful", "vintage"], who: ["friend", "love", "family"] },
+  { id: "angel6", name: "«Ангел»", kind: "Скульптура · шлікер, емалі, 2025", price: 6000, tier: 3, by: "motyka", url: "75e99394-10e5-480b-b893-c3f41a134560",
+    feel: ["calm", "deep"], space: ["private", "living"], style: ["sacred", "minimal"], who: ["family", "love"] },
+  { id: "pokrova", name: "«Покрова»", kind: "Скульптура · шлікер, емалі, 2026", price: 6000, tier: 3, by: "motyka", url: "c286841c-ef2e-4a76-8897-79d579e2aa28",
+    feel: ["calm", "deep"], space: ["living", "private"], style: ["sacred", "vintage"], who: ["family"] },
+  { id: "loboda", name: "«Страсті»", kind: "Графіка · офорт, 1987", price: 6000, tier: 3, by: "loboda", url: "df4105ba-e364-4402-a411-911c0df41a21",
+    feel: ["deep", "inspire"], space: ["work", "living"], style: ["minimal", "vintage"], who: ["colleague", "friend"] },
+  { id: "plate", name: "Тарілка", kind: "Кераміка · біла глина, емалі, 2026", price: 0, tier: 4, by: "blank", url: "a7ea2826-afb9-4f86-bd45-14472acead3d",
+    feel: ["calm", "joy"], space: ["living"], style: ["minimal", "playful"], who: ["love", "family"] },
+  { id: "bird", name: "«Пласт із птахом»", kind: "Кераміка · біла глина, емалі, 2026", price: 0, tier: 4, by: "blank", url: "f74ac502-bbc9-496b-bb00-a6ebc4b7a523",
+    feel: ["calm", "deep"], space: ["private", "work"], style: ["vintage", "minimal"], who: ["love", "friend"] },
+  { id: "korol", name: "Без назви, 2014", kind: "Живопис · 80×100 см", price: 0, tier: 4, by: "korol", url: "fd86a67f-5472-4e09-b04d-eec5f85e18e5",
+    feel: ["joy", "inspire"], space: ["living"], style: ["playful"], who: ["friend", "love"] },
+  { id: "yanovych", name: "«Без назви», 2023", kind: "Графіка · папір, мішана техніка, 42×59 см", price: 0, tier: 4, by: "yanovych", url: "38acf253-c143-416c-bebc-3113129395b4",
+    feel: ["deep", "calm"], space: ["work", "living"], style: ["minimal"], who: ["colleague", "family"] },
+  { id: "kostyrko", name: "«Jack London»", kind: "Живопис · 50×60 см", price: 0, tier: 4, by: "kostyrko", url: "cb7c567d-43e8-42db-b647-fbda564dd9b1",
+    feel: ["inspire", "joy"], space: ["work"], style: ["minimal", "vintage", "playful"], who: ["friend", "colleague"] }
+];
+const STYLE = { key: "style", text: { self: "Яка естетика тобі ближча?", gift: "Яка естетика їй ближча?" }, options: [
+  ["minimal", "Стримана й чиста"], ["sacred", "Традиція й сакральне"], ["playful", "Яскрава й грайлива"], ["vintage", "Речі з історією"] ] };
+const PRICE = { key: "tier", text: { self: "На який бюджет розраховуєш?", gift: "На який бюджет розраховуєш?" }, options: [
+  [1, "До 2 000 грн"], [2, "2 000 – 5 000 грн"], [3, "5 000 – 10 000 грн"], [4, "Колекційне", "ціна за запитом"] ] };
+const FLOW = {
+  self: [
+    { key: "feel", text: { self: "Що хочеш відчувати поруч із цією річчю?" }, options: [["calm", "Спокій"], ["joy", "Радість"], ["inspire", "Натхнення"], ["deep", "Глибину"]] },
+    { key: "space", text: { self: "Де вона житиме?" }, options: [["living", "У вітальні"], ["work", "На робочому столі"], ["private", "В особистому куточку"], ["carry", "Завжди зі мною"]] },
+    STYLE, PRICE ],
+  gift: [
+    { key: "who", text: { gift: "Для кого подарунок?" }, options: [["love", "Для коханої людини"], ["friend", "Для друга чи подруги"], ["family", "Для батьків чи рідних"], ["colleague", "Для колеги"]] },
+    { key: "feel", text: { gift: "Яка ця людина?" }, options: [["joy", "Весела"], ["calm", "Спокійна"], ["deep", "Глибока"], ["inspire", "Творча"]] },
+    STYLE, PRICE ]
+};
+const SAY = {
+  self: {
+    feel: { calm: "Ти шукаєш спокою, а ця річ тиха: до неї хочеться повертатися поглядом.", joy: "Ти хочеш радості, а ця річ піднімає настрій щоразу, коли на неї дивишся.",
+            inspire: "Ти шукаєш натхнення, а ця річ підштовхує думати й робити своє.", deep: "Тобі потрібна глибина, а ця річ не розкривається за один погляд." },
+    space: { living: "У вітальні вона стане тим, про що питають гості.", work: "На робочому столі вона буде поруч у ті хвилини, коли треба перевести подих.",
+             private: "В особистому куточку вона лишиться тільки твоєю.", carry: "Її можна носити з собою щодня." },
+    style: { minimal: "Стримана форма без зайвого, як ти любиш.", sacred: "У ній є традиція, до якої ти тягнешся.", playful: "У ній є гра й колір, які тобі близькі.", vintage: "Це річ з історією, а саме такі ти цінуєш." }
+  },
+  gift: {
+    who: { love: "Для коханої людини це подарунок, який лишається поруч надовго.", friend: "Для друга це знак, що ти обирав саме для нього, а не для галочки.",
+           family: "Для рідних це річ, яка приживеться вдома й нагадуватиме про тебе.", colleague: "Для колеги це доречний подарунок зі смаком, без зайвої особистості." },
+    feel: { joy: "Веселій людині пасує річ, яка сама усміхається.", calm: "Спокійній людині пасує тиха річ, яка не кричить про себе.",
+            deep: "Глибокій людині пасує річ, у яку можна вдивлятися.", inspire: "Творчій людині пасує річ, яка підкидає ідеї." },
+    style: { minimal: "Стримана форма, яку легко поєднати з будь-яким простором.", sacred: "У ній є традиція, яка їй близька.", playful: "У ній є гра й колір.", vintage: "Це річ з історією, а такі люблять розглядати." }
+  }
+};
+
+/* ================== ЛОГІКА ================== */
+function rank(mode, a) {            // жорсткий фільтр за бюджетом, далі бали за збіги; якщо в сегменті порожньо, беремо найближчий
+  const keys = FLOW[mode].map(q => q.key).filter(k => k !== "tier");
+  const score = it => keys.reduce((s, k) => s + (it[k] && it[k].includes(a[k]) ? (k === keys[0] ? 3 : 2) : 0), 0);
+  for (let d = 0; d < 4; d++) {
+    const pool = ITEMS.filter(it => Math.abs(it.tier - a.tier) === d);
+    if (pool.length) return pool.map(it => [score(it), it]).sort((x, y) => y[0] - x[0] || x[1].price - y[1].price).map(x => x[1]);
+  }
+  return ITEMS;
+}
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const money = n => n ? n.toLocaleString("uk-UA").replace(/\u00a0/g, " ") + " грн" : "Ціна за запитом";
+let st = { mode: null, i: -1, a: {}, pick: 0 };      // i: -1 вибір гілки, 0..3 питання, 4 результат
+
+function show(on) { $("hero").style.display = on ? "none" : ""; $("slider").style.display = on ? "none" : ""; $("quiz").classList.toggle("on", on); window.scrollTo(0, 0); }
+function render() {
+  const f = document.createDocumentFragment(), total = 5;
+  $("bar").style.width = ((st.i + 1) / total) * 100 + "%";
+  $("count").textContent = st.i < 4 ? (st.i + 2) + " / " + total : "Результат";
+
+  if (st.i === -1) {
+    f.append(el("p", "eyebrow", "Explore yourself"), el("h2", "", "Для кого обираємо мистецтво?"));
+    const list = el("div", "opts");
+    [["self", "Для себе", "підберемо під твій настрій і простір"], ["gift", "На подарунок", "підберемо під людину, якій даруєш"]].forEach(([m, t, s]) => {
+      const b = el("button", "opt"); b.type = "button"; const w = el("span", "", t); w.append(el("small", "", s)); b.append(w);
+      b.onclick = () => { st = { mode: m, i: 0, a: {}, pick: 0 }; render(); }; list.append(b);
+    });
+    f.append(list);
+  }
+  else if (st.i < 4) {
+    const q = FLOW[st.mode][st.i];
+    f.append(el("p", "eyebrow", st.mode === "self" ? "Для себе" : "На подарунок"), el("h2", "", q.text[st.mode]));
+    const list = el("div", "opts");
+    q.options.forEach(([v, t, s]) => {
+      const b = el("button", "opt"); b.type = "button"; const w = el("span", "", t); if (s) w.append(el("small", "", s)); b.append(w);
+      b.onclick = () => { st.a[q.key] = v; st.i++; st.pick = 0; render(); window.scrollTo(0, 0); }; list.append(b);
+    });
+    f.append(list);
+  }
+  else {
+    const list = rank(st.mode, st.a), it = list[st.pick % list.length], bio = it.by && BIO[it.by];
+    f.append(el("p", "eyebrow", st.mode === "self" ? "Найкраще тобі пасує" : "Найкраще цій людині пасує"), el("h2", "", it.name));
+    const fig = el("figure", "pic"), img = el("img"); img.src = "img/" + it.id + ".jpg"; img.alt = it.name; fig.append(img); f.append(fig);
+    const meta = el("div", "meta"); meta.append(el("span", "", (bio ? bio[0] + " · " : "") + it.kind), el("b", "", money(it.price))); f.append(meta);
+    if (it.tier !== st.a.tier) f.append(el("p", "note", "У вибраному бюджеті зараз нічого немає, тому показуємо найближче за ціною."));
+    const why = el("ul", "why"), S = SAY[st.mode];
+    FLOW[st.mode].forEach(q => { if (q.key !== "tier" && it[q.key].includes(st.a[q.key])) why.append(el("li", "", S[q.key][st.a[q.key]])); });
+    if (!why.children.length) why.append(el("li", "", "Це найближче до твоїх відповідей з того, що зараз є в крамниці галереї."));
+    f.append(el("p", "eyebrow", "Чому саме це"), why);
+    if (bio) { const p = el("p", "bio"); p.append(el("b", "", "Про автора"), document.createTextNode(bio[0] + ". " + bio[1])); f.append(p); }
+    const acts = el("div", "acts"), more = el("a", "btn", "Подивитися більше"); more.href = SHOP + it.url; more.target = "_blank"; more.rel = "noopener";
+    const other = el("button", "btn ghost", "Показати інший варіант"); other.type = "button"; other.onclick = () => { st.pick++; render(); window.scrollTo(0, 0); };
+    acts.append(more); if (list.length > 1) acts.append(other); f.append(acts);
+  }
+  const step = $("step"); step.replaceChildren(f); step.style.animation = "none"; void step.offsetWidth; step.style.animation = "";
+}
+$("explore").onclick = () => { st = { mode: null, i: -1, a: {}, pick: 0 }; show(true); render(); };
+$("back").onclick = () => { if (st.i === -1) { show(false); return; } st.i--; if (st.i === -1) st.mode = null; render(); };
+$("logo").onclick = e => { e.preventDefault(); show(false); };
+</script>
+</body>
+</html>
