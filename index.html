@@ -84,6 +84,7 @@ h2{font-size:clamp(28px,8.2vw,38px)}
 .field input[type=text]::placeholder{color:#b9b6b0}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute)}
 .check input{margin-top:3px;accent-color:var(--ink)}
+.dock{position:sticky;bottom:0;margin:0 -20px -28px;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
 .share{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .share span{flex-basis:100%;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .share button{padding:10px 14px;background:none;border:1px solid var(--ink);font-size:14px;font-weight:500;cursor:pointer}
@@ -289,14 +290,15 @@ function render() {
     const dl = el("dl", "where");
     dl.append(el("dt", "", "Де"), el("dd", "", w.where), el("dt", "", "Що це"), el("dd", "", w.what), el("dt", "", "Автор"), el("dd", "", CONFIG.exhibition.artist));
     f.append(dl);
-    const p = el("div", "push"), b = el("button", "btn", "Я подивився"); b.type = "button";
+    const p = el("div", "push"), b = el("button", "btn", "Далі"); b.type = "button";
     b.onclick = () => { mark("seen"); go("after"); };
     const sh = el("div", "share"); sh.append(el("span", "", "Поділитися"));
     [["ig", "Сторіс Instagram"], ["tt", "TikTok"], ["th", "Threads"], ["fb", "Facebook"]].forEach(([k, t]) => {
       const x = el("button", "", t); x.type = "button"; x.onclick = () => share(k, w); sh.append(x);
     });
     const hint = el("p", "note"); hint.id = "sharehint"; hint.hidden = true;
-    p.append(el("h2", "cta", "Сховай телефон і піди подивись"), el("p", "note", "Побудь біля неї хвилину. Потім повертайся сюди."), sh, hint, b); f.append(p);
+    p.append(el("h2", "cta", "Сховай телефон і піди подивись"), el("p", "note", "Побудь біля неї хвилину. Потім повертайся сюди."), sh, hint); f.append(p);
+    const dock = el("div", "dock"); dock.append(b); f.append(dock);
     makeCard(w);
   }
 
