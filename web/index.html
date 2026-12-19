@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Explore yourself · прототип для Я Галереї</title>
+<title>Досліди себе · прототип для Я Галереї</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -61,7 +61,7 @@ a{color:inherit}
     <p>14 жовтня 2026 р. – 24 січня 2027 р.<br>Я Галерея Львів</p>
     <div class="cta-row">
       <a class="obtn" href="https://www.yagallery.com/uk/exhibitions/46afcbc5-80f7-47f9-8ed0-fab16fe2993a" target="_blank" rel="noopener">Детальніше</a>
-      <button class="obtn fill" id="explore" type="button">Explore yourself</button>
+      <button class="obtn fill" id="explore" type="button">Досліди себе</button>
     </div>
   </div>
 </section>
@@ -204,7 +204,7 @@ function render() {
   $("count").textContent = st.i < 4 ? (st.i + 2) + " / " + total : "Результат";
 
   if (st.i === -1) {
-    f.append(el("p", "eyebrow", "Explore yourself"), el("h2", "", "Для кого обираємо мистецтво?"));
+    f.append(el("p", "eyebrow", "Досліди себе"), el("h2", "", "Для кого обираємо мистецтво?"));
     const list = el("div", "opts");
     [["self", "Для себе", "підберемо під твій настрій і простір"], ["gift", "На подарунок", "підберемо під людину, якій даруєш"]].forEach(([m, t, s]) => {
       const b = el("button", "opt"); b.type = "button"; const w = el("span", "", t); w.append(el("small", "", s)); b.append(w);
