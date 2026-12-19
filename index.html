@@ -84,6 +84,9 @@ h2{font-size:clamp(28px,8.2vw,38px)}
 .field input[type=text]::placeholder{color:#b9b6b0}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute)}
 .check input{margin-top:3px;accent-color:var(--ink)}
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.share span{flex-basis:100%;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.share button{padding:10px 14px;background:none;border:1px solid var(--ink);font-size:14px;font-weight:500;cursor:pointer}
 .field label.check{text-transform:none;letter-spacing:0;font-size:13px}
 .err{color:#a3271f;font-size:14px;margin:0}
 .cta{font-size:clamp(34px,10vw,46px);padding-top:22px;border-top:1px solid var(--ink)}
@@ -117,15 +120,15 @@ const CONFIG = {
       { t: "З друзями", s: { head: 2, lying: 1 } },
       { t: "З родиною", s: { lying: 2, table: 1 } } ] },
     { id: "see", text: "Що хочеш побачити?", options: [
-      { t: "Щось красиве", s: { sun: 2, lying: 1 } },
-      { t: "Щось дивне", s: { head: 2, skull: 1 } },
-      { t: "Щось, що зачепить", s: { skull: 2, lying: 1 } },
-      { t: "Щось, чого не зрозумію одразу", s: { void: 2, table: 1 } } ] },
+      { t: "Красиве", s: { sun: 2, lying: 1 } },
+      { t: "Дивне", s: { head: 2, skull: 1 } },
+      { t: "Зворушливе", s: { skull: 2, lying: 1 } },
+      { t: "Щось нове для себе", s: { void: 2, table: 1 } } ] },
     { id: "legacy", text: "Що тобі дісталося у спадок?", options: [
       { t: "Речі, які шкода викинути", s: { table: 2, sun: 1 } },
       { t: "Історії, які розповідали вдома", s: { lying: 2, sun: 1 } },
       { t: "Характер", s: { head: 2, skull: 1 } },
-      { t: "Питання без відповідей", s: { void: 2, skull: 1 } } ] }
+      { t: "Таємниця", s: { void: 2, skull: 1 } } ] }
   ],
   // name — умовний опис для навігації, не авторська назва. where — як знайти в залі.
   works: {
@@ -157,9 +160,9 @@ const CONFIG = {
   goods: [
     { name: "Ведмедик", meta: "Володимир Семків · брелок, бронза, 2 см", price: "2 000 грн", img: "img/bear.jpg",
       url: "https://www.yagallery.com/uk/shop/14615f2d-316d-4c87-9557-10e179f954e0" },
-    { name: "Листівка з твоєю роботою", meta: "Макет · у крамниці галереї, біля каси", price: "40 грн", img: "work",
+    { name: "Листівка з твоєю роботою", meta: "Макет · у крамниці галереї", price: "40 грн", img: "work",
       url: "https://www.yagallery.com/uk/shop" },
-    { name: "Інші роботи Семківа", meta: "Запитай на касі або за номером +38 097 924 9792", price: "за запитом", img: "",
+    { name: "Інші роботи Семківа", meta: "Розкажуть у галереї або за номером +38 097 924 9792", price: "за запитом", img: "",
       url: "https://www.yagallery.com/uk/artists/d72b3359-86f7-4a9e-9965-e23b7229d40c" }
   ]
 };
@@ -199,6 +202,47 @@ function record() {
   return chain;
 }
 function mark(name) { if (!state.log[name]) { state.log[name] = new Date().toISOString(); record(); } }
+
+/* ---- поділитися: картка 1080×1920 для сторіс + посилання для Threads і Facebook ---- */
+const SITE = location.origin + location.pathname;
+let cardFile = null;
+function makeCard(w) {
+  cardFile = null;
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 1080, 1920);
+      x.fillStyle = "#1c1c1c"; x.font = "700 34px 'Golos Text',Arial,sans-serif"; x.fillText("Я ГАЛЕРЕЯ", 80, 130);
+      x.fillStyle = "#7a7873"; x.font = "500 34px 'Golos Text',Arial,sans-serif"; x.textAlign = "right"; x.fillText("СПАДОК", 1000, 130); x.textAlign = "left";
+      const s = Math.max(920 / img.width, 1160 / img.height), sw = 920 / s, sh = 1160 / s;
+      x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 80, 200, 920, 1160);
+      x.fillStyle = "#7a7873"; x.font = "500 34px 'Golos Text',Arial,sans-serif"; x.fillText("МОЯ РОБОТА СЬОГОДНІ", 80, 1460);
+      x.fillStyle = "#1c1c1c"; x.font = "800 84px 'Golos Text',Arial,sans-serif";
+      let line = "", y = 1560; w.name.toUpperCase().split(" ").forEach(word => {
+        if (x.measureText(line + word).width > 920 && line) { x.fillText(line.trim(), 80, y); y += 92; line = ""; }
+        line += word + " ";
+      }); x.fillText(line.trim(), 80, y);
+      x.fillStyle = "#7a7873"; x.font = "500 32px 'Golos Text',Arial,sans-serif"; x.fillText("А яка твоя? " + SITE.replace(/^https?:\/\//, ""), 80, 1840);
+      c.toBlob(b => { if (b) cardFile = new File([b], "spadok.jpg", { type: "image/jpeg" }); }, "image/jpeg", 0.9);
+    } catch (e) {}
+  };
+  img.src = w.img;
+}
+function share(kind, w) {
+  mark("share_" + kind);
+  const text = "Моя робота на виставці Володимира Семківа «Спадок» у Я Галереї: «" + w.name + "». А яка твоя?";
+  const hint = $("sharehint");
+  if (kind === "th") { window.open("https://www.threads.net/intent/post?text=" + encodeURIComponent(text + " " + SITE), "_blank", "noopener"); return; }
+  if (kind === "fb") { window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(SITE), "_blank", "noopener"); return; }
+  const app = kind === "ig" ? "Instagram" : "TikTok";
+  if (cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] })) {
+    navigator.share({ files: [cardFile], text: text + " " + SITE }).catch(() => {});
+    hint.textContent = "У вікні, що відкрилось, обери " + app + "."; hint.hidden = false; return;
+  }
+  if (cardFile) { const a = document.createElement("a"); a.href = URL.createObjectURL(cardFile); a.download = "spadok.jpg"; a.click(); }
+  hint.textContent = "Картинку збережено. Відкрий " + app + " і додай її у сторіс."; hint.hidden = false;
+}
 
 /* ---- екрани ---- */
 function go(step) { state.step = step; render(); window.scrollTo(0, 0); }
@@ -247,13 +291,18 @@ function render() {
     f.append(dl);
     const p = el("div", "push"), b = el("button", "btn", "Я подивився"); b.type = "button";
     b.onclick = () => { mark("seen"); go("after"); };
-    p.append(el("h2", "cta", "Сховай телефон і піди подивись"), el("p", "note", "Побудь біля неї хвилину. Потім повертайся сюди."), b,
-      el("p", "note", "Назва умовна, для навігації в залі.")); f.append(p);
+    const sh = el("div", "share"); sh.append(el("span", "", "Поділитися"));
+    [["ig", "Сторіс Instagram"], ["tt", "TikTok"], ["th", "Threads"], ["fb", "Facebook"]].forEach(([k, t]) => {
+      const x = el("button", "", t); x.type = "button"; x.onclick = () => share(k, w); sh.append(x);
+    });
+    const hint = el("p", "note"); hint.id = "sharehint"; hint.hidden = true;
+    p.append(el("h2", "cta", "Сховай телефон і піди подивись"), el("p", "note", "Побудь біля неї хвилину. Потім повертайся сюди."), sh, hint, b); f.append(p);
+    makeCard(w);
   }
 
   else if (s === "after") {
-    f.append(el("p", "eyebrow", "Забери частинку з собою"), el("h2", "", "Це можна взяти додому"));
-    f.append(el("p", "lead", "У галереї є крамниця, просто біля каси. Ціни видно одразу, питати не треба."));
+    f.append(el("p", "eyebrow", "На згадку про сьогодні"), el("h2", "", "Якщо захочеться щось лишити собі"));
+    f.append(el("p", "lead", "У галереї є невелика крамниця. Можна взяти з собою щось на згадку про цю роботу, а можна просто зазирнути."));
     const w = CONFIG.works[state.work];
     const card = el("figure", "postcard"), ci = el("img"); ci.src = w.img; ci.alt = "Макет листівки: " + w.name;
     const cap = el("figcaption"); cap.append(el("span", "", CONFIG.exhibition.artist + " · " + CONFIG.exhibition.title), el("span", "", "Я Галерея"));
@@ -269,11 +318,11 @@ function render() {
     f.append(goods);
 
     const form = el("form", "field"); form.noValidate = true;
-    const lab = el("label", "", "Надіслати тобі цю роботу?"); lab.htmlFor = "contact";
+    const lab = el("label", "", "Надіслати тобі твій результат: «" + w.name + "»?"); lab.htmlFor = "contact";
     const inp = el("input"); inp.type = "text"; inp.id = "contact"; inp.placeholder = "@telegram або email"; inp.autocomplete = "email"; inp.value = state.contact;
     inp.oninput = () => { state.contact = inp.value; };
     const chk = el("label", "check"), cb = el("input"); cb.type = "checkbox"; cb.id = "consent";
-    chk.append(cb, document.createTextNode("Згоден отримати фото роботи й зрідка новини галереї."));
+    chk.append(cb, document.createTextNode("Згоден отримати свій результат і зрідка новини галереї."));
     const err = el("p", "err"); err.hidden = true;
     const send = el("button", "btn", "Надіслати"); send.type = "submit";
     form.append(lab, inp, chk, err, send);
@@ -288,14 +337,14 @@ function render() {
       state.sent = saved; go("thanks");
     };
     f.append(form);
-    const again = el("button", "back", "Пройти ще раз"); again.type = "button";
-    again.onclick = () => { state.answers = []; state.work = null; go("q0"); };
-    f.append(again);
+    const next = el("a", "btn ghost", "Наступні виставки й події"); next.href = "https://www.yagallery.com/uk/exhibitions"; next.target = "_blank"; next.rel = "noopener";
+    next.onclick = () => mark("next");
+    f.append(next);
   }
 
   else if (s === "thanks") {
     f.append(el("p", "eyebrow", "Дякуємо"), el("h2", "", state.sent ? "Записали. Напишемо тобі" : "Контакт не зберігся"));
-    f.append(el("p", "lead", state.sent ? "Надішлемо фото твоєї роботи. А зала ще не скінчилась: решта скульптур теж варта хвилини."
+    f.append(el("p", "lead", state.sent ? "Надішлемо твій результат: «" + CONFIG.works[state.work].name + "». А зала ще не скінчилась: решта скульптур теж варта хвилини."
       : "Не вдалося зберегти контакт із цього пристрою. Покажи цей екран на касі, і тебе запишуть вручну: " + state.contact));
     const p = el("div", "push"), b = el("a", "btn ghost", "Крамниця галереї"); b.href = "https://www.yagallery.com/uk/shop"; b.target = "_blank"; b.rel = "noopener";
     p.append(b); f.append(p);
