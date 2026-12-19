@@ -84,7 +84,13 @@ h2{font-size:clamp(28px,8.2vw,38px)}
 .field input[type=text]::placeholder{color:#b9b6b0}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute)}
 .check input{margin-top:3px;accent-color:var(--ink)}
+.field label.check{text-transform:none;letter-spacing:0;font-size:13px}
 .err{color:#a3271f;font-size:14px;margin:0}
+.cta{font-size:clamp(34px,10vw,46px);padding-top:22px;border-top:1px solid var(--ink)}
+.postcard{margin:6px auto 10px;width:78%;background:#fff;padding:14px 14px 12px;box-shadow:0 14px 34px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.12);transform:rotate(-2deg)}
+.postcard img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.postcard figcaption{display:flex;justify-content:space-between;gap:10px;padding-top:10px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.good img.pc{padding:5px;background:#fff;border:1px solid var(--line)}
 </style>
 
 <script>
@@ -151,7 +157,7 @@ const CONFIG = {
   goods: [
     { name: "Ведмедик", meta: "Володимир Семків · брелок, бронза, 2 см", price: "2 000 грн", img: "img/bear.jpg",
       url: "https://www.yagallery.com/uk/shop/14615f2d-316d-4c87-9557-10e179f954e0" },
-    { name: "Листівка", meta: "У крамниці галереї, біля каси", price: "від 40 грн", img: "",
+    { name: "Листівка з твоєю роботою", meta: "Макет · у крамниці галереї, біля каси", price: "40 грн", img: "work",
       url: "https://www.yagallery.com/uk/shop" },
     { name: "Інші роботи Семківа", meta: "Запитай на касі або за номером +38 097 924 9792", price: "за запитом", img: "",
       url: "https://www.yagallery.com/uk/artists/d72b3359-86f7-4a9e-9965-e23b7229d40c" }
@@ -241,18 +247,22 @@ function render() {
     f.append(dl);
     const p = el("div", "push"), b = el("button", "btn", "Я подивився"); b.type = "button";
     b.onclick = () => { mark("seen"); go("after"); };
-    p.append(el("p", "note", "Сховай телефон, підійди й побудь біля неї хвилину. Потім повертайся сюди."), b,
+    p.append(el("h2", "cta", "Сховай телефон і піди подивись"), el("p", "note", "Побудь біля неї хвилину. Потім повертайся сюди."), b,
       el("p", "note", "Назва умовна, для навігації в залі.")); f.append(p);
   }
 
   else if (s === "after") {
     f.append(el("p", "eyebrow", "Забери частинку з собою"), el("h2", "", "Це можна взяти додому"));
     f.append(el("p", "lead", "У галереї є крамниця, просто біля каси. Ціни видно одразу, питати не треба."));
+    const w = CONFIG.works[state.work];
+    const card = el("figure", "postcard"), ci = el("img"); ci.src = w.img; ci.alt = "Макет листівки: " + w.name;
+    const cap = el("figcaption"); cap.append(el("span", "", CONFIG.exhibition.artist + " · " + CONFIG.exhibition.title), el("span", "", "Я Галерея"));
+    card.append(ci, cap); f.append(card);
     const goods = el("div", "goods");
     CONFIG.goods.forEach((g, i) => {
       const a = el("a", "good"); a.href = g.url; a.target = "_blank"; a.rel = "noopener";
       a.onclick = () => mark("shop" + (i + 1));
-      let pic; if (g.img) { pic = el("img"); pic.src = g.img; pic.alt = g.name; } else pic = el("div", "ph");
+      let pic; if (g.img) { pic = el("img"); pic.src = g.img === "work" ? w.img : g.img; pic.alt = g.name; if (g.img === "work") pic.className = "pc"; } else pic = el("div", "ph");
       const mid = el("div"); mid.append(el("b", "", g.name), el("small", "", g.meta));
       a.append(pic, mid, el("span", "price", g.price)); goods.append(a);
     });
