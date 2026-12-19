@@ -234,8 +234,7 @@ function render() {
     f.append(el("p", "eyebrow", "Чому саме це"), why);
     if (bio) { const p = el("p", "bio"); p.append(el("b", "", "Про автора"), document.createTextNode(bio[0] + ". " + bio[1])); f.append(p); }
     const acts = el("div", "acts"), more = el("a", "btn", "Подивитися більше"); more.href = SHOP + it.url; more.target = "_blank"; more.rel = "noopener";
-    const other = el("button", "btn ghost", "Показати інший варіант"); other.type = "button"; other.onclick = () => { st.pick++; render(); window.scrollTo(0, 0); };
-    acts.append(more); if (list.length > 1) acts.append(other); f.append(acts);
+    acts.append(more); f.append(acts);
   }
   const step = $("step"); step.replaceChildren(f); step.style.animation = "none"; void step.offsetWidth; step.style.animation = "";
 }
