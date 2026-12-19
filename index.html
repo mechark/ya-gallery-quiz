@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Спадок про тебе</title>
+<meta name="claude:search" content="Квіз для відвідувачів виставки Володимира Семківа «Спадок» у Я Галереї Львів. П'ять питань, по одному на екран, і в кінці одна робота з експозиції, до якої варто підійти. Мінімалістична чорно-біла сторінка для телефона; прототип воронки з QR-коду на квитку.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Одна світла тема, як у галереї: білий аркуш, чорний текст, робота в центрі.
+     Розкладка: одна колонка на телефон, один екран на один крок. */
+  --paper:#ffffff; --ink:#1c1c1c; --mute:#7a7873; --line:#e4e2dd; --wall:#f3f1ed; --focus:#b8862b;
+  --display:"Golos Text","Helvetica Neue",Arial,sans-serif; --body:"Golos Text","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{max-width:480px;min-height:100%;margin:0 auto;padding:0 20px;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0 14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.top span:last-child{color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
+.bar{height:2px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .35s ease}
+.screen{flex:1;display:flex;flex-direction:column;gap:22px;padding:34px 0 28px;animation:in .35s ease}
+@keyframes in{from{opacity:.0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0}
+h1,h2{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,12vw,56px)}
+h2{font-size:clamp(28px,8.2vw,38px)}
+.lead{margin:0;max-width:34ch}
+.btn{display:block;width:100%;padding:18px 20px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:0;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.push{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.note{font-size:12px;color:var(--mute);margin:0}
+</style>
+
+<div class="app">
+  <header class="top"><span>Я Галерея</span><span id="count">Спадок</span></header>
+  <div class="bar"><i id="bar"></i></div>
+
+  <main id="screen" class="screen">
+    <p class="eyebrow">Володимир Семків · до 24.01.2027</p>
+    <h1>Що ця виставка скаже про тебе</h1>
+    <p class="lead">П'ять коротких питань. У кінці покажемо одну роботу з цієї зали, до якої тобі варто підійти сьогодні.</p>
+    <div class="push">
+      <button class="btn" id="start" type="button">Почати</button>
+      <p class="note">Хвилина часу. Прототип для Я Галереї Львів, вул. Шота Руставелі, 8.</p>
+    </div>
+  </main>
+</div>
+
+<style>
+.opts{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:20px 2px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font-size:19px;font-weight:500;cursor:pointer}
+.opt::after{content:"→";color:var(--mute);transition:transform .2s ease}
+.opt:hover::after,.opt:focus-visible::after{transform:translateX(4px);color:var(--ink)}
+.back{align-self:flex-start;background:none;border:0;padding:6px 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);cursor:pointer}
+.work{margin:0;background:var(--wall)}
+.work img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain}
+.where{border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px;margin:0}
+.where dt{color:var(--mute);font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding-top:3px}
+.where dd{margin:0}
+.you{font-size:20px;line-height:1.35;margin:0;font-weight:500}
+.goods{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.good{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.good img,.good .ph{width:72px;height:72px;object-fit:cover;background:var(--wall)}
+.good b{display:block;font-weight:700}
+.good small{color:var(--mute);font-size:14px}
+.good .price{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.field input[type=text]{width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:none;font-size:19px}
+.field input[type=text]::placeholder{color:#b9b6b0}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mute)}
+.check input{margin-top:3px;accent-color:var(--ink)}
+.err{color:#a3271f;font-size:14px;margin:0}
+</style>
+
+<script>
+/* ================== КОНФІГ ВИСТАВКИ ==================
+   Під нову виставку міняється лише цей блок: тексти, питання, роботи, товари. */
+const CONFIG = {
+  // Куди слати контакти й події на звичайному хостингу (POST JSON). Порожньо = база сторінки на claude.ai.
+  endpoint: "",
+  exhibition: { id: "semkiv-spadok-2026", artist: "Володимир Семків", title: "Спадок" },
+  questions: [
+    { id: "mood", text: "Як ти зараз почуваєшся?", options: [
+      { t: "Спокійно", s: { sun: 2, table: 1 } },
+      { t: "Втомлено", s: { lying: 2, head: 1 } },
+      { t: "Тривожно", s: { skull: 2, void: 1 } },
+      { t: "Хочу чогось нового", s: { void: 2, sun: 1 } } ] },
+    { id: "why", text: "Для чого ти сьогодні тут?", options: [
+      { t: "Надихнутися", s: { sun: 2, lying: 1 } },
+      { t: "Побути в тиші", s: { table: 2, void: 1 } },
+      { t: "Подумати про своє", s: { skull: 2, head: 1 } },
+      { t: "Просто цікаво", s: { head: 2, table: 1 } } ] },
+    { id: "with", text: "З ким ти прийшов?", options: [
+      { t: "Наодинці", s: { void: 2, skull: 1 } },
+      { t: "З коханою людиною", s: { table: 2, sun: 1 } },
+      { t: "З друзями", s: { head: 2, lying: 1 } },
+      { t: "З родиною", s: { lying: 2, table: 1 } } ] },
+    { id: "see", text: "Що хочеш побачити?", options: [
+      { t: "Щось красиве", s: { sun: 2, lying: 1 } },
+      { t: "Щось дивне", s: { head: 2, skull: 1 } },
+      { t: "Щось, що зачепить", s: { skull: 2, lying: 1 } },
+      { t: "Щось, чого не зрозумію одразу", s: { void: 2, table: 1 } } ] },
+    { id: "legacy", text: "Що тобі дісталося у спадок?", options: [
+      { t: "Речі, які шкода викинути", s: { table: 2, sun: 1 } },
+      { t: "Історії, які розповідали вдома", s: { lying: 2, sun: 1 } },
+      { t: "Характер", s: { head: 2, skull: 1 } },
+      { t: "Питання без відповідей", s: { void: 2, skull: 1 } } ] }
+  ],
+  // name — умовний опис для навігації, не авторська назва. where — як знайти в залі.
+  works: {
+    head:  { img: "img/w1.jpg", name: "Біла голова на ланцюзі",
+      where: "У кутку зали, біля різьбленої панелі на стіні",
+      what: "Велика голова, витесана грубими площинами, лежить на боці. Від неї до стелі тягнеться ланцюг.",
+      you: "Тобі сьогодні потрібне справжнє, а не гарне. Характер теж дістається у спадок, і зрушити його так само важко. Обійди її довкола і знайди бік, з якого вона дивиться на тебе." },
+    sun:   { img: "img/w2.jpg", name: "Голова в сяйві",
+      where: "На світлому постаменті біля стіни",
+      what: "Дерев'яна голова, а за нею золочене барокове сяйво з хмарами, яке колись належало комусь іншому.",
+      you: "Сьогодні тобі хочеться світла. Тут старе сяйво дісталося новому обличчю, і воно йому личить. Постій навпроти й подумай, чиє світло носиш ти." },
+    void:  { img: "img/w3.jpg", name: "Обличчя, якого немає",
+      where: "На стіні, на рівні очей",
+      what: "Білий блок із темною заглибиною у формі обличчя. Обабіч срібні різьблені хмари.",
+      you: "Ти прийшов із питанням, а не по відповідь. Тут від обличчя лишилося тільки місце для нього. Стань рівно навпроти: воно якраз твого зросту." },
+    lying: { img: "img/w5.jpg", name: "Постать на колонах",
+      where: "На підлозі, на темній основі",
+      what: "Темна, ніби обвуглена постать лежить на п'яти кручених колонах.",
+      you: "Тобі зараз потрібна опора. Подивись, що тримає цю постать: те, що нас тримає, зазвичай старше за нас. Порахуй свої колони." },
+    table: { img: "img/w6.jpg", name: "Уламок за столом",
+      where: "На темному круглому столі",
+      what: "Металева рама, до якої притулився світлий дерев'яний уламок. Стіл старий, гість новий.",
+      you: "Тобі сьогодні ближче тихе й домашнє. За кожним родинним столом хтось сидить на місці того, кого вже немає. Згадай, чиє місце за столом твоє." },
+    skull: { img: "img/w8.jpg", name: "Постать на черепі",
+      where: "Посеред зали, її важко оминути",
+      what: "Величезний череп, зварений із металевих листів. Зверху сидить дерев'яна постать, сховавши обличчя в долоню.",
+      you: "У тебе зараз багато думок. Ця постать сидить просто на тому, чого ніхто не оминає, і все одно думає про своє. Постій поруч, поки не захочеться йти далі." }
+  },
+  goods: [
+    { name: "Ведмедик", meta: "Володимир Семків · брелок, бронза, 2 см", price: "2 000 грн", img: "img/bear.jpg",
+      url: "https://www.yagallery.com/uk/shop/14615f2d-316d-4c87-9557-10e179f954e0" },
+    { name: "Листівка", meta: "У крамниці галереї, біля каси", price: "від 40 грн", img: "",
+      url: "https://www.yagallery.com/uk/shop" },
+    { name: "Інші роботи Семківа", meta: "Запитай на касі або за номером +38 097 924 9792", price: "за запитом", img: "",
+      url: "https://www.yagallery.com/uk/artists/d72b3359-86f7-4a9e-9965-e23b7229d40c" }
+  ]
+};
+
+/* ================== ЛОГІКА ================== */
+function pickWork(answers) {            // answers: індекси варіантів по порядку питань
+  const score = {};
+  Object.keys(CONFIG.works).forEach(k => score[k] = 0);
+  answers.forEach((a, i) => {
+    const s = CONFIG.questions[i].options[a].s;
+    for (const k in s) score[k] += s[k];
+  });
+  const last = CONFIG.questions[answers.length - 1].options[answers[answers.length - 1]].s;
+  return Object.keys(score).sort((a, b) => score[b] - score[a] || (last[b] || 0) - (last[a] || 0))[0];
+}
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const N = CONFIG.questions.length;
+
+let state = { step: "intro", answers: [], work: null, sid: Math.random().toString(36).slice(2, 10) + Date.now().toString(36),
+  src: location.hash === "#site" ? "site" : "ticket", log: {}, contact: "", sent: false };
+
+/* ---- збереження: endpoint → база сторінки → нічого (сторінка працює й так) ---- */
+let dbP = null, chain = Promise.resolve();
+function record() {
+  const row = { exhibition: CONFIG.exhibition.id, src: state.src, answers: state.answers.map((a, i) => CONFIG.questions[i].options[a].t),
+    work: state.work, contact: state.contact, steps: state.log, updated: new Date().toISOString() };
+  chain = chain.then(async () => {
+    if (CONFIG.endpoint) { await fetch(CONFIG.endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: state.sid, ...row }) }); return true; }
+    dbP = dbP || (window.claude && window.claude.use ? window.claude.use("db") : Promise.resolve(null));
+    const db = await Promise.race([dbP, new Promise(r => setTimeout(() => r(null), 8000))]);
+    if (!db) return false;
+    const user = await window.claude.use("user"); if (!user) return false;
+    await db.doc("sessions/" + await user.id()).set({ sid: state.sid, ...row }); return true;   // один запис на людину, бачать лише власник і редактори
+  }).catch(() => false);
+  return chain;
+}
+function mark(name) { if (!state.log[name]) { state.log[name] = new Date().toISOString(); record(); } }
+
+/* ---- екрани ---- */
+function go(step) { state.step = step; render(); window.scrollTo(0, 0); }
+
+function render() {
+  const root = $("screen"), s = state.step;
+  const qi = s[0] === "q" ? +s.slice(1) : -1;
+  $("bar").style.width = (s === "intro" ? 0 : qi >= 0 ? (qi / N) * 100 : 100) + "%";
+  $("count").textContent = qi >= 0 ? (qi + 1) + " / " + N : CONFIG.exhibition.title;
+  const f = document.createDocumentFragment();
+
+  if (s === "intro") {
+    f.append(el("p", "eyebrow", CONFIG.exhibition.artist + " · до 24.01.2027"), el("h1", "", "Що ця виставка скаже про тебе"),
+      el("p", "lead", "П'ять коротких питань. У кінці покажемо одну роботу з цієї зали, до якої тобі варто підійти сьогодні."));
+    const p = el("div", "push"), b = el("button", "btn", "Почати"); b.type = "button";
+    b.onclick = () => { mark("start"); go("q0"); };
+    p.append(b, el("p", "note", "Хвилина часу. Прототип для Я Галереї Львів, вул. Шота Руставелі, 8.")); f.append(p);
+  }
+
+  else if (qi >= 0) {
+    const q = CONFIG.questions[qi];
+    f.append(el("h2", "", q.text));
+    const list = el("div", "opts");
+    q.options.forEach((o, i) => {
+      const b = el("button", "opt", o.t); b.type = "button";
+      b.onclick = () => {
+        state.answers = state.answers.slice(0, qi).concat(i); mark("q" + (qi + 1));
+        if (qi + 1 < N) go("q" + (qi + 1));
+        else { state.work = pickWork(state.answers); mark("result"); go("result"); }
+      };
+      list.append(b);
+    });
+    f.append(list);
+    const back = el("button", "back", "← Назад"); back.type = "button";
+    back.onclick = () => go(qi ? "q" + (qi - 1) : "intro");
+    const p = el("div", "push"); p.append(back); f.append(p);
+  }
+
+  else if (s === "result") {
+    const w = CONFIG.works[state.work];
+    f.append(el("p", "eyebrow", "Твоя робота сьогодні"), el("h2", "", w.name));
+    const fig = el("figure", "work"), img = el("img"); img.src = w.img; img.alt = w.what; fig.append(img); f.append(fig);
+    f.append(el("p", "you", w.you));
+    const dl = el("dl", "where");
+    dl.append(el("dt", "", "Де"), el("dd", "", w.where), el("dt", "", "Що це"), el("dd", "", w.what), el("dt", "", "Автор"), el("dd", "", CONFIG.exhibition.artist));
+    f.append(dl);
+    const p = el("div", "push"), b = el("button", "btn", "Я подивився"); b.type = "button";
+    b.onclick = () => { mark("seen"); go("after"); };
+    p.append(el("p", "note", "Сховай телефон, підійди й побудь біля неї хвилину. Потім повертайся сюди."), b,
+      el("p", "note", "Назва умовна, для навігації в залі.")); f.append(p);
+  }
+
+  else if (s === "after") {
+    f.append(el("p", "eyebrow", "Забери частинку з собою"), el("h2", "", "Це можна взяти додому"));
+    f.append(el("p", "lead", "У галереї є крамниця, просто біля каси. Ціни видно одразу, питати не треба."));
+    const goods = el("div", "goods");
+    CONFIG.goods.forEach((g, i) => {
+      const a = el("a", "good"); a.href = g.url; a.target = "_blank"; a.rel = "noopener";
+      a.onclick = () => mark("shop" + (i + 1));
+      let pic; if (g.img) { pic = el("img"); pic.src = g.img; pic.alt = g.name; } else pic = el("div", "ph");
+      const mid = el("div"); mid.append(el("b", "", g.name), el("small", "", g.meta));
+      a.append(pic, mid, el("span", "price", g.price)); goods.append(a);
+    });
+    f.append(goods);
+
+    const form = el("form", "field"); form.noValidate = true;
+    const lab = el("label", "", "Надіслати тобі цю роботу?"); lab.htmlFor = "contact";
+    const inp = el("input"); inp.type = "text"; inp.id = "contact"; inp.placeholder = "@telegram або email"; inp.autocomplete = "email"; inp.value = state.contact;
+    inp.oninput = () => { state.contact = inp.value; };
+    const chk = el("label", "check"), cb = el("input"); cb.type = "checkbox"; cb.id = "consent";
+    chk.append(cb, document.createTextNode("Згоден отримати фото роботи й зрідка новини галереї."));
+    const err = el("p", "err"); err.hidden = true;
+    const send = el("button", "btn", "Надіслати"); send.type = "submit";
+    form.append(lab, inp, chk, err, send);
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const v = inp.value.trim(), ok = /^@?[A-Za-z0-9_]{4,}$/.test(v) || /^\S+@\S+\.\S+$/.test(v);
+      if (!ok) { err.textContent = "Впиши нік у Telegram або email, наприклад @olena чи olena@gmail.com."; err.hidden = false; return; }
+      if (!cb.checked) { err.textContent = "Постав позначку, що згоден отримати повідомлення."; err.hidden = false; return; }
+      err.hidden = true; send.disabled = true; send.textContent = "Зберігаємо…";
+      state.contact = v; state.log.contact = new Date().toISOString();
+      const saved = await record();
+      state.sent = saved; go("thanks");
+    };
+    f.append(form);
+    const again = el("button", "back", "Пройти ще раз"); again.type = "button";
+    again.onclick = () => { state.answers = []; state.work = null; go("q0"); };
+    f.append(again);
+  }
+
+  else if (s === "thanks") {
+    f.append(el("p", "eyebrow", "Дякуємо"), el("h2", "", state.sent ? "Записали. Напишемо тобі" : "Контакт не зберігся"));
+    f.append(el("p", "lead", state.sent ? "Надішлемо фото твоєї роботи. А зала ще не скінчилась: решта скульптур теж варта хвилини."
+      : "Не вдалося зберегти контакт із цього пристрою. Покажи цей екран на касі, і тебе запишуть вручну: " + state.contact));
+    const p = el("div", "push"), b = el("a", "btn ghost", "Крамниця галереї"); b.href = "https://www.yagallery.com/uk/shop"; b.target = "_blank"; b.rel = "noopener";
+    p.append(b); f.append(p);
+  }
+
+  root.replaceChildren(f);
+  root.style.animation = "none"; void root.offsetWidth; root.style.animation = "";
+}
+
+/* стан переживає оновлення сторінки новою версією */
+function start(saved) { if (saved && saved.step) state = Object.assign(state, saved); render(); }
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => state);
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>
